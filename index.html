@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Remote control</title>
+  <style>
+    :root{
+      --bg: #f0f1f6;
+      --card: rgba(255,255,255,.9);
+      --card2: rgba(255,255,255,.85);
+      --text: #333;
+      --muted: rgba(0,0,0,.6);
+      --border: rgba(0,0,0,.15);
+      --ok: #2ee59d;
+      --shadow: 0 10px 30px rgba(0,0,0,.15);
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(46,229,157,.20), transparent 60%),
+        radial-gradient(900px 500px at 85% 15%, rgba(120,148,255,.18), transparent 55%),
+        radial-gradient(800px 600px at 50% 100%, rgba(255,255,255,.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      height: 100%;
+      padding: 18px;
+    }
+
+    .phone{
+      width: min(430px, 100%);
+    }
+
+    header{
+      text-align: center;
+      padding: 10px 6px 14px;
+    }
+
+    h1{
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: .2px;
+      line-height: 1.1;
+    }
+
+    .sub{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .list{
+      display: grid;
+      gap: 12px;
+      padding: 8px 0 0;
+    }
+
+    .item{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--card), rgba(255,255,255,.06));
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 52px 1fr 28px;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+
+    .item:active{
+      transform: scale(.99);
+      background: linear-gradient(180deg, var(--card2), rgba(255,255,255,.08));
+      border-color: rgba(0,0,0,.20);
+    }
+
+    .icon{
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(0,0,0,.14);
+      background: rgba(0,0,0,.06);
+    }
+
+    .label{
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .title{
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: .1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .desc{
+      font-size: 12.8px;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .check{
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.6px solid rgba(0,0,0,.22);
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,.12);
+      transition: border-color .15s ease, background .15s ease;
+    }
+
+    .check svg{
+      width: 16px;
+      height: 16px;
+      opacity: 0;
+      transform: scale(.7);
+      transition: opacity .15s ease, transform .15s ease;
+    }
+
+    .item.selected{
+      border-color: rgba(46,229,157,.55);
+      background: linear-gradient(180deg, rgba(46,229,157,.14), rgba(255,255,255,.06));
+    }
+    .item.selected .check{
+      border-color: rgba(46,229,157,.9);
+      background: rgba(46,229,157,.16);
+    }
+    .item.selected .check svg{
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    footer{
+      margin-top: 14px;
+      padding: 10px 4px 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .pill{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.14);
+      background: rgba(0,0,0,.06);
+    }
+
+    .btn-clear{
+      margin-left: 10px;
+      border: 1px solid rgba(0,0,0,.16);
+      background: rgba(0,0,0,.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-clear:active{ transform: scale(.99); }
+
+    /* Make it feel even more mobile-first */
+    @media (max-width: 360px){
+      h1{ font-size: 24px; }
+      .item{ grid-template-columns: 48px 1fr 26px; padding: 12px; }
+      .icon{ width: 48px; height: 48px; border-radius: 13px; }
+    }
+
+    /* Styling for Get insights button */
+    .btn-get-insights {
+      background-color: #2ee59d;
+      color: white;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      display: inline-block;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-get-insights:hover {
+      background-color: #22c582;
+      transform: scale(1.05);
+    }
+
+    .btn-get-insights:active {
+      transform: scale(0.98);
+    }
+
+    .fullscreen-check {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .fullscreen-check svg {
+      width: 100px;
+      height: 100px;
+      fill: #2ee59d;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" aria-label="Remote control selection">
+    <header>
+      <h1>Remote control</h1>
+      <p class="sub">Tap any option to toggle a checkmark.</p>
+    </header>
+
+    <section class="list" id="list">
+      <!-- Eye control -->
+      <div class="item" role="button" tabindex="0" data-key="eye" aria-pressed="false">
+        <div class="icon" aria-hidden="true">
+          <!-- Eye icon (inline SVG) -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M2.2 12s3.6-7 9.8-7 9.8 7 9.8 7-3.6 7-9.8 7S2.2 12 2.2 12Z" stroke="rgba(0,0,0,.85)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="rgba(0,0,0,.85)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 12h0" stroke="rgba(46,229,157,.95)" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="label">
+          <div class="title">Eye control</div>
+          <div class="desc">Control using eye movements</div>
+        </div>
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M20 7L10 17l-4-4" stroke="rgba(46,229,157,1)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Hand control -->
+      <div class="item" role="button" tabindex="0" data-key="hand" aria-pressed="false">
+        <div class="icon" aria-hidden="true">
+          <!-- Hand icon (inline SVG) -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M8 11V6.8a1.8 1.8 0 0 1 3.6 0V11" stroke="rgba(0,0,0,.85)" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M11.6 11V5.8a1.8 1.8 0 0 1 3.6 0V11" stroke="rgba(0,0,0,.85)" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M15.2 11V7.2a1.8 1.8 0 0 1 3.6 0V13.6c0 4.1-2.7 6.4-6.8 6.4S5.2 17.7 5.2 13.6V11.4a1.7 1.7 0 1 1 3.4 0V12" stroke="rgba(0,0,0,.85)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.2 19.4h3.6" stroke="rgba(46,229,157,.95)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="label">
+          <div class="title">Hand control</div>
+          <div class="desc">Control using hand gestures</div>
+        </div>
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M20 7L10 17l-4-4" stroke="rgba(46,229,157,1)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tongue control -->
+      <div class="item" role="button" tabindex="0" data-key="tongue" aria-pressed="false">
+        <div class="icon" aria-hidden="true">
+          <!-- Tongue icon (inline SVG) -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M7.5 8.5c0-2.2 1.8-4 4-4h1c2.2 0 4 1.8 4 4V12c0 3.3-2.7 6-6 6s-6-2.7-6-6V8.5Z" stroke="rgba(0,0,0,.85)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7.5 10.8h9" stroke="rgba(0,0,0,.55)" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M12 18v-6" stroke="rgba(46,229,157,.95)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M10.2 13.2c.5 1 1.2 1.6 1.8 1.6s1.3-.6 1.8-1.6" stroke="rgba(0,0,0,.75)" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="label">
+          <div class="title">Tongue control</div>
+          <div class="desc">Control using tongue movement</div>
+        </div>
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M20 7L10 17l-4-4" stroke="rgba(46,229,157,1)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="pill">
+        <span idSelected:</span>
+        <strong id="count">0</strong>
+        <span>option(s)</span>
+        <button class="btn-get-insights" id="getInsightsBtn" type="button">Get insights</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="fullscreen-check" id="fullscreenCheck" style="display: none;">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M20 7L10 17l-4-4" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <script>
+    const items = Array.from(document.querySelectorAll(".item"));
+    const countEl = document.getElementById("count");
+    const getInsightsBtn = document.getElementById("getInsightsBtn");
+    const fullscreenCheck = document.getElementById("fullscreenCheck");
+
+    function updateCount(){
+      const selected = items.filter(i => i.classList.contains("selected")).length;
+      countEl.textContent = String(selected);
+    }
+
+    function toggleItem(el){
+      const isSelected = el.classList.toggle("selected");
+      el.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      updateCount();
+    }
+
+    items.forEach(item => {
+      item.addEventListener("click", () => toggleItem(item));
+      item.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleItem(item);
+        }
+      });
+    });
+
+    getInsightsBtn.addEventListener("click", () => {
+      fullscreenCheck.style.display = "flex"; // Show the fullscreen checkmark
+    });
+
+    fullscreenCheck.addEventListener("click", () => {
+      fullscreenCheck.style.display = "none"; // Hide the fullscreen checkmark on click
+    });
+
+    updateCount();
+  </script>
+</body>
+</html>
